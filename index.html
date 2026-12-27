@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Study Duo • Couple's Study Tracker</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'SF Pro Display', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Soft pastel iOS light gradient background */
+    body {
+      background: linear-gradient(145deg, #fff1f5 0%, #faf7ff 45%, #f0f9ff 100%);
+      background-attachment: fixed;
+      color: #1e293b;
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+    }
+
+    /* Frosted glass card style */
+    .ios-glass {
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 12px 32px -12px rgba(244, 114, 182, 0.16), 0 4px 12px -4px rgba(15, 23, 42, 0.04);
+    }
+
+    .ios-glass-bar {
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border-color: rgba(255, 255, 255, 0.9);
+    }
+
+    /* Spring button tap animation */
+    .spring-btn {
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease, background-color 0.2s ease;
+    }
+    .spring-btn:active {
+      transform: scale(0.94);
+    }
+
+    /* Card subtle lift */
+    .ios-card {
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
+    }
+    .ios-card:hover {
+      transform: translateY(-2px);
+    }
+
+    /* Custom light scrollbar */
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(244, 114, 182, 0.35); border-radius: 999px; }
+
+    /* Gentle floating background hearts */
+    .floating-hearts-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+    .bg-heart {
+      position: absolute;
+      bottom: -40px;
+      font-size: 18px;
+      opacity: 0;
+      animation: floatUp linear infinite;
+      filter: drop-shadow(0 2px 6px rgba(244, 114, 182, 0.25));
+    }
+    @keyframes floatUp {
+      0% {
+        transform: translateY(0) translateX(0) scale(0.8) rotate(-8deg);
+        opacity: 0;
+      }
+      15% {
+        opacity: 0.42;
+      }
+      50% {
+        transform: translateY(-50vh) translateX(18px) scale(1.05) rotate(8deg);
+        opacity: 0.35;
+      }
+      85% {
+        opacity: 0.18;
+      }
+      100% {
+        transform: translateY(-110vh) translateX(-14px) scale(0.9) rotate(-6deg);
+        opacity: 0;
+      }
+    }
+
+    /* Celebratory heart confetti burst */
+    .confetti-heart {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      font-size: 20px;
+      animation: burstOut 1.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes burstOut {
+      0% {
+        transform: translate(-50%, -50%) scale(0.5);
+        opacity: 1;
+      }
+      100% {
+        transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(1.25) rotate(var(--rot));
+        opacity: 0;
+      }
+    }
+
+    /* Subtle pulse for Live badge */
+    @keyframes softPulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.6; }
+    }
+    .live-dot {
+      animation: softPulse 1.6s ease-in-out infinite;
+    }
+
+    /* Modal entrance */
+    @keyframes slideUp {
+      from { transform: translateY(24px) scale(0.97); opacity: 0; }
+      to { transform: translateY(0) scale(1); opacity: 1; }
+    }
+    .modal-pop {
+      animation: slideUp 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    /* ==================== iOS LOGIN ANIMATIONS ==================== */
+    .orb {
+      position: absolute;
+      border-radius: 9999px;
+      filter: blur(55px);
+      opacity: 0.55;
+      pointer-events: none;
+      animation: orbDrift 14s ease-in-out infinite alternate;
+    }
+    .orb-1 {
+      width: 260px; height: 260px;
+      background: radial-gradient(circle, #fbcfe8 0%, #f472b6 100%);
+      top: -60px; left: -60px;
+      animation-duration: 13s;
+    }
+    .orb-2 {
+      width: 280px; height: 280px;
+      background: radial-gradient(circle, #ddd6fe 0%, #a78bfa 100%);
+      bottom: -70px; right: -50px;
+      animation-duration: 16s;
+      animation-delay: -4s;
+    }
+    .orb-3 {
+      width: 210px; height: 210px;
+      background: radial-gradient(circle, #bae6fd 0%, #93c5fd 100%);
+      top: 45%; left: 55%;
+      opacity: 0.4;
+      animation-duration: 18s;
+      animation-delay: -7s;
+    }
+    @keyframes orbDrift {
+      0% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(28px, -22px) scale(1.08); }
+      100% { transform: translate(-20px, 24px) scale(0.95); }
+    }
+
+    @keyframes iosCardEnter {
+      0% {
+        opacity: 0;
+        transform: translateY(32px) scale(0.92);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    .ios-login-enter {
+      animation: iosCardEnter 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes heartGlow {
+      0%, 100% {
+        box-shadow: 0 10px 26px -6px rgba(244, 114, 182, 0.5), 0 0 0 0 rgba(244, 114, 182, 0.35);
+        transform: scale(1);
+      }
+      50% {
+        box-shadow: 0 14px 34px -6px rgba(244, 114, 182, 0.65), 0 0 0 10px rgba(244, 114, 182, 0);
+        transform: scale(1.04);
+      }
+    }
+    .heart-badge-glow {
+      animation: heartGlow 2.8s ease-in-out infinite;
+    }
+
+    @keyframes iosShake {
+      0%, 100% { transform: translateX(0); }
+      18% { transform: translateX(-10px); }
+      36% { transform: translateX(9px); }
+      54% { transform: translateX(-7px); }
+      72% { transform: translateX(5px); }
+      88% { transform: translateX(-2px); }
+    }
+    .pin-shake {
+      animation: iosShake 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+      border-color: #fb7185 !important;
+      box-shadow: 0 0 0 4px rgba(251, 113, 133, 0.25) !important;
+    }
+
+    @keyframes iosUnlockOut {
+      0% {
+        opacity: 1;
+        transform: scale(1);
+        filter: blur(0px);
+      }
+      100% {
+        opacity: 0;
+        transform: scale(1.08);
+        filter: blur(10px);
+      }
+    }
+    .ios-unlock-exit {
+      animation: iosUnlockOut 0.45s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+      pointer-events: none;
+    }
+
+    .card-removing {
+      transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.25s ease, max-height 0.3s ease;
+      transform: scale(0.9) translateY(-6px);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .safe-bottom {
+      padding-bottom: max(0.65rem, env(safe-area-inset-bottom));
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-pink-200 selection:text-rose-900">
+
+  <!-- Gentle Floating Hearts Background Layer -->
+  <div class="floating-hearts-bg" id="floatingHeartsBg" aria-hidden="true"></div>
+
+  <!-- ==================== 4-DIGIT PIN LOGIN SCREEN ==================== -->
+  <div id="loginScreen" class="fixed inset-0 z-50 flex items-center justify-center px-5 py-8 bg-gradient-to-br from-rose-50/95 via-purple-50/95 to-sky-50/95 backdrop-blur-xl overflow-hidden">
+    <div class="orb orb-1" aria-hidden="true"></div>
+    <div class="orb orb-2" aria-hidden="true"></div>
+    <div class="orb orb-3" aria-hidden="true"></div>
+
+    <div id="loginCard" class="relative z-10 w-full max-w-sm ios-glass rounded-[2rem] p-7 text-center space-y-6 ios-login-enter">
+      <div class="flex flex-col items-center space-y-3">
+        <div class="w-16 h-16 rounded-[1.35rem] bg-gradient-to-br from-pink-400 via-rose-400 to-purple-400 flex items-center justify-center heart-badge-glow spring-btn">
+          <svg class="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M11.645 20.91l-.007-.003-.022-.012a15.247 15.247 0 01-.383-.218 25.18 25.18 0 01-4.244-3.17C4.688 15.36 2.25 12.174 2.25 8.25 2.25 5.322 4.714 3 7.688 3A5.5 5.5 0 0112 5.052 5.5 5.5 0 0116.313 3c2.973 0 5.437 2.322 5.437 5.25 0 3.925-2.438 7.111-4.739 9.256a25.175 25.175 0 01-4.244 3.17 15.247 15.247 0 01-.383.219l-.022.012-.007.004-.003.001a.752.752 0 01-.704 0l-.003-.001z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-2xl font-extrabold tracking-tight text-slate-800">Study Duo</h1>
+          <p class="text-xs font-medium text-slate-500 mt-1">Our private A/L Maths study space</p>
+        </div>
+      </div>
+
+      <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-4">
+        <div>
+          <label for="pinInput" class="sr-only">Passcode</label>
+          <input
+            type="password"
+            id="pinInput"
+            inputmode="numeric"
+            maxlength="4"
+            placeholder="••••"
+            autocomplete="off"
+            required
+            class="w-full text-center tracking-[0.7em] text-2xl font-bold bg-white/80 border border-pink-200/80 rounded-2xl px-4 py-3.5 text-slate-800 placeholder-pink-200 shadow-inner focus:outline-none focus:border-pink-400 focus:ring-4 focus:ring-pink-200/50 transition"
+          />
+        </div>
+
+        <p id="loginError" class="hidden text-xs font-semibold text-rose-500">
+          Incorrect passcode. Please try again.
+        </p>
+
+        <button
+          type="submit"
+          class="spring-btn w-full py-3.5 rounded-2xl bg-gradient-to-r from-pink-500 via-rose-500 to-purple-500 hover:brightness-105 text-white text-sm font-bold shadow-lg shadow-pink-300/50"
+        >
+          Unlock Together
+        </button>
+
+        <p class="text-[11px] font-medium text-slate-400 pt-1">
+          Developed by Maneesha Manujaya
+        </p>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN APP SHELL ==================== -->
+  <div id="appShell" class="hidden relative z-10 min-h-screen flex flex-col">
+
+    <!-- Sticky iOS Header -->
+    <header class="sticky top-0 z-30 ios-glass-bar border-b px-4 py-3 shadow-sm shadow-pink-100/40">
+      <div class="max-w-lg mx-auto flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-pink-400 via-rose-400 to-purple-400 flex items-center justify-center shadow-md shadow-pink-200/70">
+            <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M11.645 20.91l-.007-.003-.022-.012a15.247 15.247 0 01-.383-.218 25.18 25.18 0 01-4.244-3.17C4.688 15.36 2.25 12.174 2.25 8.25 2.25 5.322 4.714 3 7.688 3A5.5 5.5 0 0112 5.052 5.5 5.5 0 0116.313 3c2.973 0 5.437 2.322 5.437 5.25 0 3.925-2.438 7.111-4.739 9.256a25.175 25.175 0 01-4.244 3.17 15.247 15.247 0 01-.383.219l-.022.012-.007.004-.003.001a.752.752 0 01-.704 0l-.003-.001z" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-base font-extrabold leading-tight text-slate-800 tracking-tight">Study Duo</h1>
+            <p class="text-[11px] font-medium text-slate-500">
+              Hi, <span id="headerUserBadge" class="text-rose-500 font-bold">Me</span> 💕
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button onclick="openAddEventModal()"
+            class="spring-btn flex items-center gap-1 bg-gradient-to-r from-pink-500 to-rose-500 text-white text-xs font-bold px-3.5 py-2.5 rounded-2xl shadow-md shadow-pink-300/50">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+            </svg>
+            Add Event
+          </button>
+
+          <button onclick="logout()" title="Logout" aria-label="Logout"
+            class="spring-btn p-2.5 rounded-2xl bg-white/80 border border-slate-200/80 text-slate-500 hover:text-rose-500 hover:border-rose-200 shadow-sm">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Scrollable Content -->
+    <main class="flex-1 max-w-lg w-full mx-auto px-4 pt-4 pb-28">
+
+      <!-- ==================== HOME / EVENTS TAB ==================== -->
+      <section id="tabHome" class="space-y-4">
+        <div class="flex items-end justify-between px-0.5">
+          <div>
+            <h2 class="text-xl font-extrabold text-slate-800 tracking-tight">Today's Study Plan</h2>
+            <p class="text-xs font-medium text-slate-500">Newest sessions appear at the top</p>
+          </div>
+          <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-white/80 border border-pink-100 text-rose-500 shadow-sm flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 live-dot"></span>
+            Live Sync
+          </span>
+        </div>
+
+        <!-- Soft Pastel Legend Pills -->
+        <div class="flex flex-wrap gap-2 text-[11px] font-semibold">
+          <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/80 shadow-sm">Both Done (GOOD)</span>
+          <span class="px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200/80 shadow-sm">1/2 Done</span>
+          <span class="px-2.5 py-1 rounded-full bg-rose-50 text-rose-600 border border-rose-200/80 shadow-sm">Missed</span>
+        </div>
+
+        <!-- Events Feed -->
+        <div id="eventsList" class="space-y-4"></div>
+      </section>
+
+      <!-- ==================== CHAT TAB (iOS MESSAGES STYLE) ==================== -->
+      <section id="tabChat" class="hidden flex flex-col h-[calc(100vh-175px)]">
+        <div class="flex items-center justify-between mb-3 px-0.5">
+          <div>
+            <h2 class="text-xl font-extrabold text-slate-800 tracking-tight">Messages</h2>
+            <p class="text-xs font-medium text-slate-500">Notes, sweet updates & proof photos</p>
+          </div>
+          <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-white/80 border border-pink-100 text-slate-600 shadow-sm">
+            As <strong id="chatActiveUserLabel" class="text-rose-500">Me</strong>
+          </span>
+        </div>
+
+        <!-- Messages Feed -->
+        <div id="chatMessages" class="flex-1 overflow-y-auto space-y-3 p-3.5 rounded-[1.75rem] ios-glass"></div>
+
+        <!-- Image Attachment Preview -->
+        <div id="chatPreviewBar" class="hidden mt-2.5 flex items-center gap-3 ios-glass rounded-2xl p-2.5">
+          <img id="chatPreviewImg" src="" alt="Attachment preview" class="w-12 h-12 rounded-xl object-cover border border-pink-200 shadow-sm" />
+          <div class="flex-1 min-w-0">
+            <p class="text-xs font-bold text-slate-700 truncate">Photo attached</p>
+            <p class="text-[11px] text-slate-400">Add a caption or tap send</p>
+          </div>
+          <button type="button" onclick="clearPendingChatImage()"
+            class="spring-btn p-1.5 rounded-xl text-slate-400 hover:text-rose-500 hover:bg-rose-50" aria-label="Remove image">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Chat Input Bar -->
+        <form onsubmit="handleSendChat(event)" class="mt-2.5 flex items-center gap-2">
+          <input type="file" id="chatImageInput" accept="image/*" class="hidden" onchange="handleChatImageSelected(event)" />
+          <button type="button" onclick="document.getElementById('chatImageInput').click()" title="Attach photo"
+            class="spring-btn shrink-0 p-3 rounded-2xl ios-glass text-rose-500 hover:bg-white">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
+            </svg>
+          </button>
+
+          <input
+            type="text"
+            id="chatTextInput"
+            placeholder="Write a message..."
+            autocomplete="off"
+            class="flex-1 bg-white/85 border border-white rounded-2xl px-4 py-3 text-sm text-slate-800 placeholder-slate-400 shadow-sm focus:outline-none focus:border-pink-300 focus:ring-4 focus:ring-pink-200/40 transition"
+          />
+
+          <button type="submit" title="Send message"
+            class="spring-btn shrink-0 p-3 rounded-2xl bg-gradient-to-br from-pink-500 to-rose-500 text-white shadow-md shadow-pink-300/60">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5" />
+            </svg>
+          </button>
+        </form>
+      </section>
+
+    </main>
+
+    <!-- Bottom iOS-Style Floating Tab Bar -->
+    <nav class="fixed bottom-0 inset-x-0 z-30 ios-glass-bar border-t px-5 pt-2 safe-bottom shadow-[0_-6px_24px_rgba(244,114,182,0.1)]">
+      <div class="max-w-lg mx-auto grid grid-cols-2 gap-3">
+        <button id="navHomeBtn" onclick="switchTab('home')"
+          class="spring-btn flex flex-col items-center justify-center gap-0.5 py-2 rounded-2xl bg-pink-50 text-rose-500 font-bold">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
+          </svg>
+          <span class="text-[11px]">Events</span>
+        </button>
+        <button id="navChatBtn" onclick="switchTab('chat')"
+          class="spring-btn flex flex-col items-center justify-center gap-0.5 py-2 rounded-2xl text-slate-400 hover:text-slate-600 font-semibold">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8.625 9.75a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H8.25m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H12m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0h-.375m-13.5 3.01c0 1.6 1.123 2.994 2.707 3.227 1.087.16 2.185.283 3.293.369V21l4.184-4.183a1.14 1.14 0 01.778-.332 48.294 48.294 0 005.83-.498c1.585-.233 2.708-1.626 2.708-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0012 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018z" />
+          </svg>
+          <span class="text-[11px]">Chat</span>
+        </button>
+      </div>
+    </
